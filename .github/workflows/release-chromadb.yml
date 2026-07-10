@@ -1,0 +1,52 @@
+name: Release LiteChroma (local / PyPI optional)
+
+# No DockerHub, GHCR, Helm, or cloud deploy.
+on:
+  push:
+    tags:
+      - "*"
+    branches:
+      - main
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+jobs:
+  check-tag:
+    runs-on: ubuntu-latest
+    outputs:
+      tag_matches: ${{ steps.check-tag.outputs.tag_matches }}
+    steps:
+      - name: Check Tag
+        id: check-tag
+        run: |
+          if [[ ${{ github.event.ref }} =~ ^refs/tags/[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "tag_matches=true" >> $GITHUB_OUTPUT
+          else
+            echo "tag_matches=false" >> $GITHUB_OUTPUT
+          fi
+
+  lite-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[server]" pytest
+          python -m pytest litechroma/test_engine.py -q
+
+  release-pypi:
+    name: Publish to PyPI (optional)
+    needs:
+      - check-tag
+      - lite-tests
+    if: needs.check-tag.outputs.tag_matches == 'true'
+    uses: ./.github/workflows/_build_release_pypi.yml
+    secrets: inherit
+    with:
+      publish_to_test_pypi: true
+      publish_to_pypi: true
+      version: ${{ github.ref_name }}

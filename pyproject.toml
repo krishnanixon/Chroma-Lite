@@ -1,0 +1,110 @@
+[project]
+name = "litechroma"
+dynamic = ["version"]
+
+authors = [{ name = "Jeff Huber", email = "jeff@trychroma.com" }, { name = "Anton Troynikov", email = "anton@trychroma.com" }]
+description = "LiteChroma — lightweight, production-ready vector database for RAG and AI agents (ChromaDB fork)."
+readme = "README.md"
+requires-python = ">=3.9"
+classifiers = ["Programming Language :: Python :: 3", "License :: OSI Approved :: Apache Software License", "Operating System :: OS Independent"]
+# Core deps only. Heavy optional stacks live in extras (see [project.optional-dependencies]).
+# Target: <75MB idle RAM, <1s startup on low-end hardware.
+dependencies = [
+    'build >= 1.0.3',
+    'pydantic >= 2.0',
+    'pydantic-settings >= 2.0',
+    'pybase64>=1.4.1',
+    'numpy >= 1.22.5',
+    'typing_extensions >= 4.5.0',
+    'pypika >= 0.48.9',
+    'tqdm >= 4.65.0',
+    'overrides >= 7.3.1',
+    'importlib-resources',
+    'graphlib_backport >= 1.0.3; python_version < "3.9"',
+    'tenacity>=8.2.3',
+    'PyYAML>=6.0.0',
+    'mmh3>=4.0.1',
+    'orjson>=3.9.12',
+    'httpx>=0.27.0',
+    'jsonschema>=4.19.0',
+    'typer >= 0.9.0',
+    'rich>=10.11.0',
+]
+
+[project.optional-dependencies]
+# Local ONNX MiniLM default embedding path (large native dep — not for edge/1GB VPS by default)
+onnx = ['onnxruntime >= 1.14.1', 'tokenizers >= 0.13.2']
+# OpenTelemetry export (optional observability)
+otel = [
+    'opentelemetry-api>=1.2.0',
+    'opentelemetry-exporter-otlp-proto-grpc>=1.2.0',
+    'opentelemetry-sdk>=1.2.0',
+    'opentelemetry-instrumentation-fastapi>=0.41b0',
+]
+# Python FastAPI HTTP server
+server = ['uvicorn[standard] >= 0.18.3', 'fastapi>=0.115.9', 'bcrypt >= 4.0.1']
+# Legacy / distributed (not recommended for LiteChroma — local single-node only)
+distributed = ['grpcio >= 1.58.0']
+# Full Chroma-compat install (heavier)
+full = [
+    'onnxruntime >= 1.14.1',
+    'tokenizers >= 0.13.2',
+    'opentelemetry-api>=1.2.0',
+    'opentelemetry-exporter-otlp-proto-grpc>=1.2.0',
+    'opentelemetry-sdk>=1.2.0',
+    'opentelemetry-instrumentation-fastapi>=0.41b0',
+    'uvicorn[standard] >= 0.18.3',
+    'fastapi>=0.115.9',
+    'bcrypt >= 4.0.1',
+    'grpcio >= 1.58.0',
+]
+dev = ['chroma-hnswlib==0.7.6', 'fastapi>=0.115.9', 'opentelemetry-instrumentation-fastapi>=0.41b0']
+
+[tool.black]
+line-length = 88
+required-version = "23.3.0"                 # Black will refuse to run if it's not this version.
+target-version = ['py39', 'py310', 'py311']
+
+[tool.pytest.ini_options]
+addopts = ["--import-mode=importlib"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+
+[tool.mypy]
+ignore_errors = false
+mypy_path = "rust/python_bindings"
+
+[[tool.mypy.overrides]]
+module = ["chromadb.proto.*"]
+ignore_errors = true
+
+[project.scripts]
+chroma = "chromadb.cli.cli:app"
+litechroma = "chromadb.cli.cli:app"
+litechroma-server = "litechroma.api.rest:main"
+
+[project.urls]
+"Homepage" = "https://github.com/krishnanixon/chroma-light-db"
+"Bug Tracker" = "https://github.com/krishnanixon/chroma-light-db/issues"
+
+[build-system]
+requires = ["setuptools>=61.0", "setuptools_scm[toml]>=6.2", "maturin>=1.0,<2.0"]
+build-backend = "maturin"
+
+[tool.setuptools_scm]
+local_scheme = "no-local-version"
+tag_regex = '^(?P<version>[0-9]+\.[0-9]+\.[0-9]+)$'
+git_describe_command = 'git describe --tags --long --match "[0-9]*.[0-9]*.[0-9]*"'
+
+[tool.setuptools.packages.find]
+include = ["chromadb*", "litechroma*"]
+
+[tool.setuptools.package-data]
+chromadb = ["*.yml"]
+
+[tool.maturin]
+strip = true
+features = ["pyo3/extension-module"]
+manifest-path = "rust/python_bindings/Cargo.toml"
+python-packages = ["chromadb", "litechroma"]
+include = ["chromadb/proto/**/*.py", "schemas/**/*"]

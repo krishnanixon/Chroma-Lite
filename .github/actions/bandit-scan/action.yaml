@@ -1,0 +1,32 @@
+name: 'Bandit Scan'
+description: 'Security scan of Python code with bandit (local pip, no Docker).'
+inputs:
+  bandit-config:
+    description: 'Bandit configuration file'
+    required: false
+  input-dir:
+    description: 'Directory to scan'
+    required: false
+    default: '.'
+  format:
+    description: 'Output format (txt, csv, json, xml, yaml). Default: json'
+    required: false
+    default: 'json'
+  output-file:
+    description: 'The report file to produce.'
+    required: false
+    default: 'bandit-scan.json'
+runs:
+  using: 'composite'
+  steps:
+    - name: Install bandit
+      shell: bash
+      run: python -m pip install --quiet bandit
+    - name: Run bandit
+      shell: bash
+      run: |
+        ARGS=(-r "${{ inputs.input-dir }}" -f "${{ inputs.format }}" -o "${{ inputs.output-file }}")
+        if [ -n "${{ inputs.bandit-config }}" ]; then
+          ARGS+=(-c "${{ inputs.bandit-config }}")
+        fi
+        bandit "${ARGS[@]}" || true

@@ -1,0 +1,9 @@
+{
+  "uuid": "fb41aa57-6342-4ceb-8dc2-64e1ce262c51",
+  "name": "demo",
+  "dimension": 3,
+  "metric": "cosine",
+  "index": "flat",
+  "created_at": 1783685974.3120437,
+  "updated_at": 1783685974.3120437
+}

@@ -1,0 +1,15 @@
+server:
+  host: 127.0.0.1
+  port: 8000
+
+storage:
+  path: ./storage
+
+index:
+  default: flat
+
+logging:
+  level: info
+
+security:
+  api_key:
