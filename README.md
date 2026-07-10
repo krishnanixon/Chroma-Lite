@@ -220,7 +220,7 @@ logging:
   level: info
 
 security:
-  api_key:          # optional; empty = open local access
+  api_key:          # reserved; not enforced on HTTP routes yet
 ```
 
 ---
@@ -261,7 +261,7 @@ LiteChroma does **not** embed text by default (keeps memory low). Pass precomput
 | float32 only | float16 / int8 / binary not implemented yet |
 | Scale | `flat` is O(N); prefer HNSW + tuning for very large sets |
 | Soft deletes | Rows marked deleted; files may not shrink immediately |
-| No SaaS auth | Quotas / orgs / billing are stubs; optional `api_key` only |
+| No SaaS auth | Quotas / orgs / billing are stubs; `api_key` config not enforced yet |
 | Dense search only | No hybrid BM25 / rerank yet |
 | No Chroma Cloud | `CloudClient` is removed |
 
@@ -278,6 +278,7 @@ LiteChroma does **not** embed text by default (keeps memory low). Pass precomput
 
 ## More docs
 
+- [**Current functionality**](docs/LITECHROMA_CURRENT_FUNCTIONALITY.md) — what works today (start here)  
 - [Phase 1 — architecture](docs/LITECHROMA_PHASE1_ARCHITECTURE.md)  
 - [Phase 2 — module layout](docs/LITECHROMA_PHASE2_LAYOUT.md)  
 - [Phase 3 — removals](docs/LITECHROMA_PHASE3_REMOVALS.md)  

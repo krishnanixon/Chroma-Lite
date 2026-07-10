@@ -2,6 +2,8 @@
 
 LiteChroma is for personal local use. No Docker, Tilt, Helm, or Kubernetes.
 
+For what the engine supports today, see [docs/LITECHROMA_CURRENT_FUNCTIONALITY.md](docs/LITECHROMA_CURRENT_FUNCTIONALITY.md).
+
 ## Setup
 
 ```bash

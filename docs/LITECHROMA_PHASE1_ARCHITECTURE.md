@@ -4,13 +4,17 @@
 **Target:** LiteChroma — lightweight, self-hosted vector DB for RAG / agents / SaaS  
 **Goals:** `<75 MB` idle RAM, `<1 s` startup, single-node local / edge / 1GB VPS
 
+> **Status (2026-07-10):** Phase 1 analysis is **complete**. The shipped product path is the pure-Python **`litechroma/`** engine (Phases 4–12), not the Rust-only stack below. Treat this document as historical analysis. For live behavior see [LITECHROMA_CURRENT_FUNCTIONALITY.md](LITECHROMA_CURRENT_FUNCTIONALITY.md).
+
 ---
 
 ## Executive summary
 
-Local mode already runs through **Rust bindings** (`RustBindingsAPI` → SQLite + local HNSW). The repository is still a full **cloud/distributed monorepo**. Hitting LiteChroma budgets requires stripping cloud/distributed surfaces and making heavy dependencies (especially **onnxruntime**) optional—not a small refactor of the happy path alone.
+At analysis time, local Chroma mode ran through **Rust bindings** (`RustBindingsAPI` → SQLite + local HNSW), while the repository remained a full **cloud/distributed monorepo**. Hitting LiteChroma budgets required stripping cloud/distributed surfaces and making heavy dependencies (especially **onnxruntime**) optional.
 
-**North-star local stack (keep):**
+**Outcome:** a parallel **LiteChroma engine** (`LiteClient` → mmap `vectors.bin` + SQLite `metadata.db` + flat/HNSW) was implemented in pure Python. The `chromadb` + Rust tree remains optional/compat; Docker/k8s/cloud deploy surfaces were removed.
+
+**Original north-star local stack (chromadb path — still in-tree, optional):**
 
 ```
 PersistentClient / EphemeralClient
@@ -21,6 +25,16 @@ PersistentClient / EphemeralClient
         → chroma-sysdb / chroma-log (Sqlite)
         → chroma-segment (local_hnsw + sqlite_metadata)
         → chroma-index (hnswlib)
+```
+
+**Shipped LiteChroma stack (recommended):**
+
+```
+LiteClient / litechroma-server (FastAPI)
+  → CollectionManager
+    → storage (vectors.bin mmap + metadata.db)
+    → index (flat | hnsw via hnswlib)
+    → search + metadata where-filters
 ```
 
 ---
@@ -200,9 +214,11 @@ litechroma/
 | Phase | Status |
 |-------|--------|
 | 1 — Analyze | **Complete** (this document) |
-| 2 — Simplify architecture | In progress |
-| 3 — Remove unnecessary features | Next |
-| 4–18 | Planned per project brief |
+| 2 — Module layout | **Complete** — see [PHASE2](LITECHROMA_PHASE2_LAYOUT.md) |
+| 3 — Removals | **Mostly complete** — see [PHASE3](LITECHROMA_PHASE3_REMOVALS.md); Rust slim still open |
+| 4–12 — Engine & API | **Implemented** — see [PHASE4–12](LITECHROMA_PHASE4_12_ENGINE.md) and [CURRENT](LITECHROMA_CURRENT_FUNCTIONALITY.md) |
+| Docker / cloud removal | **Complete** — see [DOCKER_REMOVAL](LITECHROMA_DOCKER_REMOVAL.md) |
+| 13–18 (plugins / AI adapters) | Interfaces only; not shipped |
 
 ---
 

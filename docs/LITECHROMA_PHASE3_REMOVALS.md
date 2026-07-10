@@ -1,5 +1,7 @@
 # LiteChroma Phase 3 — Feature Removal Progress
 
+> **Status (2026-07-10):** **Mostly complete.** Dependency slim, CloudClient removal, and Docker/cloud tree deletion are done. Phase **3c+** (Rust workspace slim, SegmentAPI quarantine, index feature-gates) remains open. Live product surface: [LITECHROMA_CURRENT_FUNCTIONALITY.md](LITECHROMA_CURRENT_FUNCTIONALITY.md).
+
 ## Completed
 
 ### Python dependency slim (default install)
@@ -13,7 +15,7 @@
 
 ### Default embedding path
 
-`DefaultEmbeddingFunction` requires `[onnx]` or precomputed embeddings.
+`DefaultEmbeddingFunction` requires `[onnx]` or precomputed embeddings. The **lite engine never embeds** — callers pass float32 vectors.
 
 ### Lazy embedding registry
 
@@ -35,11 +37,16 @@ OTel packages optional when granularity is `none`.
 - Helm release, cloud deploy, Tilt actions, container publish workflows
 - `kubernetes` Python extra
 
+### Lite engine shipped (reduces need for Rust on the happy path)
+
+`litechroma/` provides local CRUD + search without loading the Rust cdylib. `chromadb/` + `rust/` remain in-repo for optional compat.
+
 ## Still open (Phase 3c+)
 
 1. Slim Rust `Cargo.toml` workspace (exclude worker/wal3/S3/blockstore).
 2. Quarantine Python `SegmentAPI` / `segment/impl` / `db/impl`.
 3. Feature-gate tantivy / SPANN in `chroma-index`.
+4. Optionally drop or isolate `idl/` from the lite product focus (still present).
 
 ## Performance expectation
 

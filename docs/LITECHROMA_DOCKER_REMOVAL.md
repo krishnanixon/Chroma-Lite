@@ -1,5 +1,7 @@
 # LiteChroma — Docker & cloud infrastructure removal
 
+> **Status (2026-07-10):** **Complete.** Container and cloud deploy surfaces are gone. Product behavior: [LITECHROMA_CURRENT_FUNCTIONALITY.md](LITECHROMA_CURRENT_FUNCTIONALITY.md).
+
 LiteChroma is for **personal local use** only (venv + Python). All container and cloud deploy surfaces were removed.
 
 ## Deleted files (and why)
